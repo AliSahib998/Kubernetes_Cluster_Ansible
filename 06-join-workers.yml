@@ -1,0 +1,14 @@
+---
+- hosts: workers
+  become: yes
+  tasks:
+    - name: Fetch join command from master
+      delegate_to: master
+      become: yes
+      shell: cat /root/join-worker.sh
+      register: join_cmd
+
+    - name: Run join on workers
+      shell: "{{ join_cmd.stdout }}"
+      args:
+        creates: /etc/kubernetes/kubelet.conf

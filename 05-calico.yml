@@ -1,0 +1,9 @@
+---
+- hosts: master
+  become: yes
+  tasks:
+    - name: Install Calico CNI (manifest)
+      shell: |
+        kubectl apply -f https://raw.githubusercontent.com/projectcalico/calico/v3.27.3/manifests/calico.yaml
+      args:
+        executable: /bin/bash

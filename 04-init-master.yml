@@ -1,0 +1,27 @@
+---
+- hosts: master
+  become: yes
+  vars:
+    pod_cidr: "{{ hostvars['localhost'].pod_cidr | default('192.168.0.0/16') }}"
+  tasks:
+    - name: kubeadm init
+      command: >
+        kubeadm init
+        --pod-network-cidr={{ pod_cidr }}
+        --upload-certs
+      args:
+        creates: /etc/kubernetes/admin.conf
+      register: init_out
+
+    - name: Save join commands
+      shell: |
+        kubeadm token create --print-join-command > /root/join-worker.sh
+        chmod +x /root/join-worker.sh
+      register: join_script
+
+    - name: Create kubeconfig for ubuntu user
+      become_user: ubuntu
+      shell: |
+        mkdir -p $HOME/.kube
+        sudo cp -i /etc/kubernetes/admin.conf $HOME/.kube/config
+        sudo chown $(id -u):$(id -g) $HOME/.kube/config
